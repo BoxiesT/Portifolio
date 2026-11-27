@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seu Nome – Desenvolvedor de jogos</title>
+<meta name="description" content="Portfólio de jogos desenvolvidos por Seu Nome.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ECEAFF; --surface:#FFFFFF; --ink:#1D1B4C; --muted:#5A5886;
+  --line:#1D1B4C; --accent:#FFC93C; --accent-ink:#1D1B4C; --pop:#FF5C8A;
+  --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#171538; --surface:#232059; --ink:#F2F0FF; --muted:#B4B1E3; --line:#F2F0FF;}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.6 var(--body)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--pop);outline-offset:3px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 1.25rem}
+
+/* topo */
+header.top{display:flex;justify-content:space-between;align-items:center;padding:1.25rem 0}
+.brand{font:800 1.25rem var(--display);text-decoration:none}
+nav.links{display:flex;gap:1.25rem;font-weight:600}
+nav.links a{text-decoration:none}
+nav.links a:hover{text-decoration:underline;text-underline-offset:4px}
+
+/* hero */
+.hero{padding:3.5rem 0 2.5rem}
+.hero h1{font:800 clamp(2.6rem,8vw,5.6rem)/0.98 var(--display);letter-spacing:-.03em;margin:0 0 1.25rem;max-width:14ch}
+.hero p{max-width:52ch;font-size:1.2rem;color:var(--muted);margin:0}
+
+/* filtro estilo menu de jogo */
+.menu{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;margin:2.5rem 0 1.75rem;padding:0;list-style:none}
+.menu button{all:unset;cursor:pointer;font:800 1.35rem var(--display);padding:.25rem .25rem .25rem 1.4rem;position:relative;color:var(--muted)}
+.menu button[aria-pressed="true"]{color:var(--ink)}
+.menu button[aria-pressed="true"]::before{content:"";position:absolute;left:0;top:50%;translate:0 -50%;border:.45rem solid transparent;border-left:.75rem solid var(--pop)}
+.menu button:hover{color:var(--ink)}
+.menu button:focus-visible{outline:3px solid var(--pop);outline-offset:2px}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.75rem;padding-bottom:4rem}
+.card{background:var(--surface);border:3px solid var(--line);border-radius:14px;box-shadow:6px 6px 0 var(--line);overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--line)}
+.card:focus-visible{outline-offset:5px}
+.cover{aspect-ratio:16/10;border-bottom:3px solid var(--line);display:grid;place-items:center;overflow:hidden}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover .initial{font:800 5rem var(--display);color:rgba(255,255,255,.9);text-shadow:3px 3px 0 rgba(0,0,0,.25)}
+.card .body{padding:1.1rem 1.25rem 1.3rem;display:flex;flex-direction:column;gap:.6rem;flex:1}
+.card h2{font:800 1.5rem/1.15 var(--display);margin:0}
+.card p{margin:0;color:var(--muted);font-size:1rem}
+.badge{align-self:flex-start;font-weight:600;font-size:.85rem;padding:.15rem .7rem;border-radius:99px;border:2px solid var(--line)}
+.badge.released{background:var(--accent);color:var(--accent-ink)}
+.badge.wip{background:var(--pop);color:#fff}
+.badge.planned{background:transparent;color:var(--ink);border-style:dashed}
+.tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:auto;padding-top:.4rem}
+.tags span{font-size:.85rem;color:var(--muted);background:var(--bg);padding:.1rem .6rem;border-radius:6px}
+.empty{padding:2rem 0 4rem;color:var(--muted)}
+
+/* detalhe */
+dialog{border:3px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:0;width:min(640px,92vw);box-shadow:8px 8px 0 var(--line)}
+dialog::backdrop{background:rgba(23,21,56,.7)}
+dialog .cover{border-radius:0}
+dialog .inner{padding:1.4rem 1.5rem 1.6rem;display:flex;flex-direction:column;gap:.8rem}
+dialog h2{font:800 2rem/1.1 var(--display);margin:0}
+dialog .meta{color:var(--muted);font-size:.95rem;margin:0}
+.actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:.5rem}
+.btn{display:inline-block;text-decoration:none;font-weight:600;padding:.55rem 1.1rem;border:3px solid var(--line);border-radius:10px;background:var(--accent);color:var(--accent-ink);box-shadow:3px 3px 0 var(--line)}
+.btn.alt{background:transparent;color:var(--ink)}
+.btn:hover{transform:translate(-1px,-1px)}
+.close{all:unset;cursor:pointer;position:absolute;top:.75rem;right:.75rem;width:2.2rem;height:2.2rem;display:grid;place-items:center;background:var(--surface);color:var(--ink);border:3px solid var(--line);border-radius:50%;font-weight:800}
+.close:focus-visible{outline:3px solid var(--pop)}
+
+/* sobre / contato */
+section.about{border-top:3px solid var(--line);padding:3rem 0 4rem;display:grid;gap:2rem;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+section.about h2{font:800 2rem var(--display);margin:0 0 .75rem}
+section.about p{margin:0 0 1rem;max-width:60ch}
+footer{padding:1.5rem 0 2.5rem;color:var(--muted);font-size:.95rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#">Seu Nome</a>
+    <nav class="links" aria-label="Principal">
+      <a href="#jogos">Jogos</a>
+      <a href="#sobre">Sobre</a>
+      <a href="#contato">Contato</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>Jogos feitos à mão, um de cada vez.</h1>
+    <p>Sou desenvolvedor de jogos. Aqui estão os que já lancei e os que estou construindo agora.</p>
+  </section>
+
+  <main id="jogos">
+    <ul class="menu" id="filtros" aria-label="Filtrar jogos"></ul>
+    <div class="grid" id="grade"></div>
+    <p class="empty" id="vazio" hidden>Nenhum jogo nesta categoria ainda.</p>
+  </main>
+
+  <section class="about" id="sobre">
+    <div>
+      <h2>Sobre mim</h2>
+      <p>Escreva aqui um parágrafo curto: quem você é, com o que trabalha (Unity, Godot, Unreal, engine própria…) e que tipo de jogo gosta de criar.</p>
+    </div>
+    <div id="contato">
+      <h2>Contato</h2>
+      <p>Quer jogar, colaborar ou contratar? Fale comigo.</p>
+      <div class="actions">
+        <a class="btn" href="mailto:seu@email.com">Enviar e-mail</a>
+        <a class="btn alt" href="https://github.com/SEU-USUARIO" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>© <span id="ano"></span> Seu Nome</footer>
+</div>
+
+<dialog id="detalhe" aria-labelledby="d-titulo">
+  <button class="close" aria-label="Fechar">✕</button>
+  <div id="d-conteudo"></div>
+</dialog>
+
+<script>
+/* =====================================================================
+   EDITE AQUI: lista de jogos.
+   Para adicionar um jogo novo, copie um bloco { ... } e cole no final.
+   status: "released" (lançado) | "wip" (em desenvolvimento) | "planned" (planejado)
+   cover:  caminho da imagem na pasta do repositório (ex.: "img/meu-jogo.png").
+           Se estiver vazio ou a imagem não existir, aparece uma capa colorida.
+   color:  [cor1, cor2] usadas na capa colorida.
+   links:  botões do jogo (jogar no navegador, itch.io, repositório, etc.)
+   ===================================================================== */
+const GAMES = [
+  {
+    title: "Runner Of The Living Dead",
+    status: "wip",
+    year: 2026,
+    engine: "Godot",
+    summary: "",
+    description: "Runner Infinito onde você controla um zumbi fugindo das forças armadas",
+    tags: ["Runner", "Zombie"],
+    cover: "",
+    color: ["#FF5C8A", "#7B5CFF"],
+    links: [
+      { label: "Jogar", url: "https://seu-usuario.github.io/jogo-1/" },
+      { label: "Código", url: "https://github.com/BoxiesT/Runner-Of-The-Living-Dead", alt: true }
+    ]
+  },
+  {
+    title: "Nome do Jogo 2",
+    status: "released",
+    year: 2026,
+    engine: "Godot",
+    summary: "Outra frase curta e direta.",
+    description: "Descrição completa do segundo jogo.",
+    tags: ["Puzzle", "Mobile"],
+    cover: "",
+    color: ["#FFC93C", "#FF5C8A"],
+    links: [
+      { label: "Jogar", url: "https://seu-usuario.github.io/jogo-2/" },
+      { label: "Código", url: "https://github.com/SEU-USUARIO/jogo-2", alt: true }
+    ]
+  },
+  {
+    title: "Próximo Projeto",
+    status: "planned",
+    year: 2027,
+    engine: "A definir",
+    summary: "Em breve.",
+    description: "Conte o que está planejado: gênero, ideia central, previsão de lançamento.",
+    tags: ["Em breve"],
+    cover: "",
+    color: ["#3DDAD7", "#7B5CFF"],
+    links: []
+  }
+];
+/* ===================================================================== */
+
+const STATUS = { released: "Lançado", wip: "Em desenvolvimento", planned: "Planejado" };
+const FILTROS = [
+  ["all", "Todos"], ["released", "Lançados"], ["wip", "Em desenvolvimento"], ["planned", "Planejados"]
+];
+const $ = (s) => document.querySelector(s);
+const esc = (t = "") => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function capa(g) {
+  const [a, b] = g.color || ["#7B5CFF", "#FF5C8A"];
+  const fallback = `<span class="initial" aria-hidden="true">${esc(g.title.trim().charAt(0))}</span>`;
+  const style = `background:linear-gradient(135deg,${esc(a)},${esc(b)})`;
+  if (!g.cover) return `<div class="cover" style="${style}">${fallback}</div>`;
+  return `<div class="cover" style="${style}"><img src="${esc(g.cover)}" alt="Capa de ${esc(g.title)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'initial',textContent:'${esc(g.title.trim().charAt(0))}'}))"></div>`;
+}
+
+let filtro = "all";
+
+function desenhaFiltros() {
+  $("#filtros").innerHTML = FILTROS
+    .filter(([k]) => k === "all" || GAMES.some(g => g.status === k))
+    .map(([k, nome]) => `<li><button type="button" data-f="${k}" aria-pressed="${k === filtro}">${nome}</button></li>`).join("");
+}
+
+function desenhaGrade() {
+  const lista = GAMES.filter(g => filtro === "all" || g.status === filtro);
+  $("#vazio").hidden = lista.length > 0;
+  $("#grade").innerHTML = lista.map((g) => `
+    <article class="card" tabindex="0" role="button" data-i="${GAMES.indexOf(g)}" aria-label="Ver detalhes de ${esc(g.title)}">
+      ${capa(g)}
+      <div class="body">
+        <span class="badge ${esc(g.status)}">${STATUS[g.status] || ""}</span>
+        <h2>${esc(g.title)}</h2>
+        <p>${esc(g.summary)}</p>
+        <div class="tags">${(g.tags || []).map(t => `<span>${esc(t)}</span>`).join("")}</div>
+      </div>
+    </article>`).join("");
+}
+
+function abre(i) {
+  const g = GAMES[i];
+  const meta = [g.year, g.engine].filter(Boolean).join(" · ");
+  $("#d-conteudo").innerHTML = `
+    ${capa(g)}
+    <div class="inner">
+      <span class="badge ${esc(g.status)}">${STATUS[g.status] || ""}</span>
+      <h2 id="d-titulo">${esc(g.title)}</h2>
+      <p class="meta">${esc(meta)}</p>
+      <p>${esc(g.description || g.summary)}</p>
+      <div class="tags">${(g.tags || []).map(t => `<span>${esc(t)}</span>`).join("")}</div>
+      ${(g.links || []).length ? `<div class="actions">${g.links.map(l =>
+        `<a class="btn ${l.alt ? "alt" : ""}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}</div>` : ""}
+    </div>`;
+  $("#detalhe").showModal();
+}
+
+$("#filtros").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-f]");
+  if (!b) return;
+  filtro = b.dataset.f; desenhaFiltros(); desenhaGrade();
+  $(`#filtros [data-f="${filtro}"]`).focus();
+});
+$("#grade").addEventListener("click", (e) => {
+  const c = e.target.closest(".card"); if (c) abre(c.dataset.i);
+});
+$("#grade").addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const c = e.target.closest(".card"); if (c) { e.preventDefault(); abre(c.dataset.i); }
+});
+const dlg = $("#detalhe");
+dlg.querySelector(".close").addEventListener("click", () => dlg.close());
+dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+
+$("#ano").textContent = new Date().getFullYear();
+desenhaFiltros(); desenhaGrade();
+</script>
+</body>
+</html>
