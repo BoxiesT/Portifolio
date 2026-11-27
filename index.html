@@ -11,19 +11,36 @@
 <style>
 :root{
   --bg:#ECEAFF; --surface:#FFFFFF; --ink:#1D1B4C; --muted:#5A5886;
-  --line:#1D1B4C; --accent:#FFC93C; --accent-ink:#1D1B4C; --pop:#FF5C8A;
+  --line:#1D1B4C; --band:#1D1B4C; --band-ink:#F2F0FF; --band-muted:#B4B1E3; --deep:#14123A; --deep-ink:#F2F0FF; --deep-muted:#B4B1E3; --accent:#FFC93C; --accent-ink:#1D1B4C; --pop:#FF5C8A;
   --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
   --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 @media (prefers-color-scheme:dark){
-  :root{--bg:#171538; --surface:#232059; --ink:#F2F0FF; --muted:#B4B1E3; --line:#F2F0FF;}
+  :root{--bg:#171538; --surface:#232059; --ink:#F2F0FF; --muted:#B4B1E3; --line:#F2F0FF; --band:#2A2670; --band-ink:#F2F0FF; --band-muted:#C9C6F0; --deep:#0E0C28; --deep-ink:#F2F0FF; --deep-muted:#B4B1E3;}
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.6 var(--body)}
 a{color:inherit}
+
+/* barra de rolagem no mesmo estilo dos cards (borda grossa + miolo amarelo, sem cantos arredondados) */
+::-webkit-scrollbar{width:16px;height:16px}
+::-webkit-scrollbar-track{background:var(--bg);border-left:3px solid var(--line)}
+::-webkit-scrollbar-thumb{background:var(--accent);border:3px solid var(--line);border-radius:0}
+::-webkit-scrollbar-thumb:hover{background:var(--pop)}
+::-webkit-scrollbar-corner{background:var(--bg)}
+@supports not selector(::-webkit-scrollbar){ /* Firefox */
+  *{scrollbar-width:auto;scrollbar-color:var(--accent) var(--bg)}
+}
 :focus-visible{outline:3px solid var(--pop);outline-offset:3px}
 .wrap{max-width:1100px;margin:0 auto;padding:0 1.25rem}
+
+/* faixa do título (cor 1): só o título e o texto de apresentação. Cores em --band, --band-ink e --band-muted */
+.faixa{background:var(--band);color:var(--band-ink)}
+
+/* faixa escura (sobre + contato + rodapé). Cores em --deep, --deep-ink e --deep-muted */
+.faixa-escura{background:var(--deep);color:var(--deep-ink)}
+.faixa-escura footer{color:var(--deep-muted)}
 
 /* topo */
 header.top{display:flex;justify-content:space-between;align-items:center;padding:1.25rem 0}
@@ -35,7 +52,7 @@ nav.links a:hover{text-decoration:underline;text-underline-offset:4px}
 /* hero */
 .hero{padding:3.5rem 0 2.5rem}
 .hero h1{font:800 clamp(2.6rem,8vw,5.6rem)/0.98 var(--display);letter-spacing:-.03em;margin:0 0 1.25rem;max-width:14ch}
-.hero p{max-width:52ch;font-size:1.2rem;color:var(--muted);margin:0}
+.hero p{max-width:52ch;font-size:1.2rem;color:var(--band-muted);margin:0}
 
 /* abas principais */
 .abas{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:2.5rem}
@@ -101,7 +118,7 @@ button.btn{font:inherit;font-weight:600;cursor:pointer}
 .close:focus-visible{outline:3px solid var(--pop)}
 
 /* sobre / contato */
-section.about{border-top:3px solid var(--line);padding:3rem 0 4rem;display:grid;gap:2rem;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+section.about{padding:3.5rem 0 2rem;display:grid;gap:2rem;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
 section.about h2{font:800 2rem var(--display);margin:0 0 .75rem}
 section.about p{margin:0 0 1rem;max-width:60ch}
 footer{padding:1.5rem 0 2.5rem;color:var(--muted);font-size:.95rem}
@@ -118,19 +135,28 @@ footer{padding:1.5rem 0 2.5rem;color:var(--muted);font-size:.95rem}
       <a href="#contato">Contato</a>
     </nav>
   </header>
+</div>
 
+<div class="faixa">
+<div class="wrap">
   <section class="hero">
     <h1>Aprendendo na prática. Subindo de nível a cada jogo.</h1>
     <p>Sou desenvolvedor de jogos. Aqui estão os que já lancei e os que estou construindo agora.</p>
   </section>
+</div>
+</div>
 
+<div class="wrap">
   <main id="jogos">
     <div class="abas" id="abas" role="tablist" aria-label="Tipo de jogo"></div>
     <ul class="menu" id="filtros" aria-label="Filtrar jogos"></ul>
     <div class="grid" id="grade"></div>
     <p class="empty" id="vazio" hidden>Nenhum jogo nesta categoria ainda.</p>
   </main>
+</div>
 
+<div class="faixa-escura">
+<div class="wrap">
   <section class="about" id="sobre">
     <div>
       <h2>Sobre mim</h2>
@@ -146,6 +172,7 @@ footer{padding:1.5rem 0 2.5rem;color:var(--muted);font-size:.95rem}
   </section>
 
   <footer>© <span id="ano"></span> Thiago Medeiros</footer>
+</div>
 </div>
 
 <dialog id="detalhe" aria-labelledby="d-titulo">
