@@ -82,6 +82,16 @@ dialog .meta{color:var(--muted);font-size:.95rem;margin:0}
 .btn{display:inline-block;text-decoration:none;font-weight:600;padding:.55rem 1.1rem;border:3px solid var(--line);border-radius:10px;background:var(--accent);color:var(--accent-ink);box-shadow:3px 3px 0 var(--line)}
 .btn.alt{background:transparent;color:var(--ink)}
 .btn:hover{transform:translate(-1px,-1px)}
+button.btn{font:inherit;font-weight:600;cursor:pointer}
+.btn.disabled{opacity:.55;cursor:not-allowed;background:transparent;color:var(--muted);border-style:dashed;box-shadow:none}
+.btn.disabled:hover{transform:none}
+.contatos{list-style:none;margin:.5rem 0 0;padding:0;display:grid;gap:.75rem}
+.contatos a,.contatos button{display:flex;flex-direction:column;width:100%;padding:.8rem 1rem;border:3px solid var(--line);border-radius:10px;text-decoration:none;background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.contatos a:hover,.contatos button:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--line)}
+.contatos button.copiado{background:var(--accent);color:var(--accent-ink)}
+.contatos button.copiado span{color:var(--accent-ink);font-weight:600}
+.contatos strong{font:800 1.1rem var(--display)}
+.contatos span{color:var(--muted);font-size:.95rem;overflow-wrap:anywhere}
 .close{all:unset;cursor:pointer;position:absolute;top:.75rem;right:.75rem;width:2.2rem;height:2.2rem;display:grid;place-items:center;background:var(--surface);color:var(--ink);border:3px solid var(--line);border-radius:50%;font-weight:800}
 .close:focus-visible{outline:3px solid var(--pop)}
 
@@ -96,7 +106,7 @@ footer{padding:1.5rem 0 2.5rem;color:var(--muted);font-size:.95rem}
 <body>
 <div class="wrap">
   <header class="top">
-    <a class="brand" href="#">Seu Nome</a>
+    <a class="brand" href="#">Thiago Medeiros</a>
     <nav class="links" aria-label="Principal">
       <a href="#jogos">Jogos</a>
       <a href="#sobre">Sobre</a>
@@ -125,8 +135,7 @@ footer{padding:1.5rem 0 2.5rem;color:var(--muted);font-size:.95rem}
       <h2>Contato</h2>
       <p>Quer jogar, colaborar ou contratar? Fale comigo.</p>
       <div class="actions">
-        <a class="btn" href="mailto:thiagomedeiros198@gmail.com">Enviar e-mail</a>
-        <a class="btn alt" href="https://github.com/BoxiesT" target="_blank" rel="noopener">GitHub</a>
+        <button type="button" class="btn" id="abrir-contato">Entrar em contato</button>
       </div>
     </div>
   </section>
@@ -137,6 +146,19 @@ footer{padding:1.5rem 0 2.5rem;color:var(--muted);font-size:.95rem}
 <dialog id="detalhe" aria-labelledby="d-titulo">
   <button class="close" aria-label="Fechar">✕</button>
   <div id="d-conteudo"></div>
+</dialog>
+
+<dialog id="janela-contato" aria-labelledby="c-titulo">
+  <button class="close" aria-label="Fechar">✕</button>
+  <div class="inner">
+    <h2 id="c-titulo">Entre em contato</h2>
+    <p class="meta">Escolha o canal que preferir.</p>
+    <ul class="contatos">
+      <li><button type="button" id="copiar-email" data-copia="thiagomedeiros198@gmail.com"><strong>E-mail </strong><span aria-live="polite">thiagomedeiros198@gmail.com</span></button></li>
+      <li><a href="https://www.linkedin.com/in/SEU-USUARIO" target="_blank" rel="noopener"><strong>LinkedIn</strong><span>linkedin.com/in/SEU-USUARIO</span></a></li>
+      <li><a href="https://github.com/BoxiesT" target="_blank" rel="noopener"><strong>GitHub</strong><span>github.com/BoxiesT</span></a></li>
+    </ul>
+  </div>
 </dialog>
 
 <script>
@@ -164,7 +186,7 @@ const GAMES = [
     cover: "Images/Runner_Of_The_Living_Dead.jpeg",
     color: ["#FF5C8A", "#7B5CFF"],
     links: [
-      { label: "Jogar", url: "https://seu-usuario.github.io/jogo-1/" },
+      { label: "Jogar", url: "" },
       { label: "Código", url: "https://github.com/BoxiesT/Runner-Of-The-Living-Dead", alt: true }
     ]
   },
@@ -186,7 +208,7 @@ const GAMES = [
     cover: "Images/A_Fogueira.png",
     color: ["#3DDAD7", "#FF5C8A"],
     links: [
-      { label: "Jogar", url: "https://seu-usuario.github.io/jogo-ia/" }
+      { label: "Jogar", url: "a-fogueira.ai.studio/" }
     ]
   }
 ];
@@ -241,6 +263,19 @@ function desenhaGrade() {
     </article>`).join("");
 }
 
+/* Link vazio = botão bloqueado. Link sem http(s):// ganha https:// automaticamente. */
+const urlOk = (u = "") => {
+  u = String(u).trim();
+  if (!u) return "";
+  return /^(https?:|mailto:)/i.test(u) ? u : "https://" + u;
+};
+function botao(l) {
+  const u = urlOk(l.url), alt = l.alt ? " alt" : "";
+  return u
+    ? `<a class="btn${alt}" href="${esc(u)}" target="_blank" rel="noopener">${esc(l.label)}</a>`
+    : `<span class="btn disabled${alt}" role="link" aria-disabled="true" title="Ainda não disponível">${esc(l.label)}</span>`;
+}
+
 function abre(i) {
   const g = GAMES[i];
   const meta = [g.year, g.engine].filter(Boolean).join(" · ");
@@ -252,8 +287,7 @@ function abre(i) {
       <p class="meta">${esc(meta)}</p>
       <p>${esc(g.description || g.summary)}</p>
       <div class="tags">${(g.tags || []).map(t => `<span>${esc(t)}</span>`).join("")}</div>
-      ${(g.links || []).length ? `<div class="actions">${g.links.map(l =>
-        `<a class="btn ${l.alt ? "alt" : ""}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}</div>` : ""}
+      ${(g.links || []).length ? `<div class="actions">${g.links.map(botao).join("")}</div>` : ""}
     </div>`;
   $("#detalhe").showModal();
 }
@@ -278,9 +312,28 @@ $("#grade").addEventListener("keydown", (e) => {
   if (e.key !== "Enter" && e.key !== " ") return;
   const c = e.target.closest(".card"); if (c) { e.preventDefault(); abre(c.dataset.i); }
 });
-const dlg = $("#detalhe");
-dlg.querySelector(".close").addEventListener("click", () => dlg.close());
-dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+document.querySelectorAll("dialog").forEach((d) => {
+  d.querySelector(".close").addEventListener("click", () => d.close());
+  d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
+});
+const btnEmail = $("#copiar-email");
+btnEmail.addEventListener("click", async () => {
+  const txt = btnEmail.dataset.copia, span = btnEmail.querySelector("span");
+  let ok = false;
+  try { await navigator.clipboard.writeText(txt); ok = true; }
+  catch {
+    const t = document.createElement("textarea");
+    t.value = txt; t.style.cssText = "position:fixed;opacity:0";
+    $("#janela-contato").appendChild(t); t.select();
+    try { ok = document.execCommand("copy"); } catch {}
+    t.remove();
+  }
+  span.textContent = ok ? "✓ E-mail copiado!" : "Não foi possível copiar: " + txt;
+  btnEmail.classList.toggle("copiado", ok);
+  clearTimeout(btnEmail._t);
+  btnEmail._t = setTimeout(() => { span.textContent = txt; btnEmail.classList.remove("copiado"); }, 2500);
+});
+$("#abrir-contato").addEventListener("click", () => $("#janela-contato").showModal());
 
 $("#ano").textContent = new Date().getFullYear();
 desenhaAbas(); desenhaFiltros(); desenhaGrade();
