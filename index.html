@@ -82,6 +82,11 @@ dialog .meta{color:var(--muted);font-size:.95rem;margin:0}
 .btn{display:inline-block;text-decoration:none;font-weight:600;padding:.55rem 1.1rem;border:3px solid var(--line);border-radius:10px;background:var(--accent);color:var(--accent-ink);box-shadow:3px 3px 0 var(--line)}
 .btn.alt{background:transparent;color:var(--ink)}
 .btn:hover{transform:translate(-1px,-1px)}
+.contrib{border-top:3px solid var(--line);padding-top:1rem;display:flex;flex-direction:column;gap:.6rem}
+.contrib h3{font:800 1.15rem var(--display);margin:0}
+.contrib p{margin:0}
+.roles{list-style:none;display:flex;flex-wrap:wrap;gap:.4rem;margin:0;padding:0}
+.roles li{font-weight:600;font-size:.9rem;padding:.1rem .75rem;border:2px solid var(--line);border-radius:99px;background:var(--accent);color:var(--accent-ink)}
 button.btn{font:inherit;font-weight:600;cursor:pointer}
 .btn.disabled{opacity:.55;cursor:not-allowed;background:transparent;color:var(--muted);border-style:dashed;box-shadow:none}
 .btn.disabled:hover{transform:none}
@@ -155,7 +160,7 @@ footer{padding:1.5rem 0 2.5rem;color:var(--muted);font-size:.95rem}
     <p class="meta">Escolha o canal que preferir.</p>
     <ul class="contatos">
       <li><button type="button" id="copiar-email" data-copia="thiagomedeiros198@gmail.com"><strong>E-mail </strong><span aria-live="polite">thiagomedeiros198@gmail.com</span></button></li>
-      <li><a href="https://www.linkedin.com/in/thiago-moreira-b00084349/" target="_blank" rel="noopener"><strong>LinkedIn</strong><span>linkedin.com/in/SEU-USUARIO</span></a></li>
+      <li><a href="https://www.linkedin.com/in/thiago-moreira-b00084349/" target="_blank" rel="noopener"><strong>LinkedIn</strong><span>linkedin.com/in/thiago-moreira-b00084349</span></a></li>
       <li><a href="https://github.com/BoxiesT" target="_blank" rel="noopener"><strong>GitHub</strong><span>github.com/BoxiesT</span></a></li>
     </ul>
   </div>
@@ -171,6 +176,9 @@ footer{padding:1.5rem 0 2.5rem;color:var(--muted);font-size:.95rem}
            Se estiver vazio ou a imagem não existir, aparece uma capa colorida.
    color:  [cor1, cor2] usadas na capa colorida.
    links:  botões do jogo (jogar no navegador, itch.io, repositório, etc.)
+   roles:  suas funções no projeto, como etiquetas (ex.: ["Programação", "Game design"])
+   contribution: texto livre sobre o que você fez. Linhas em branco viram parágrafos.
+           Se roles e contribution estiverem vazios, a seção não aparece.
    ===================================================================== */
 const GAMES = [
 /*AUTORAL GAMES*/
@@ -183,6 +191,8 @@ const GAMES = [
     summary: "",
     description: "Runner Infinito onde você controla um zumbi fugindo das forças armadas",
     tags: ["Runner", "Zombie"],
+    roles: ["Programação", "Game design"],
+    contribution: "Fui responsável pela programação e pelo game design do jogo.",
     cover: "Images/Runner_Of_The_Living_Dead.jpeg",
     color: ["#FF5C8A", "#7B5CFF"],
     links: [
@@ -205,6 +215,8 @@ const GAMES = [
     summary: "",
     description: "Um jogo de sobrevivência e gerenciamento de recursos em que o jogador precisa explorar a escuridão",
     tags: ["Feito com IA", "Survival", "Pixel Art", ],
+    roles: [],
+    contribution: "",
     cover: "Images/A_Fogueira.png",
     color: ["#3DDAD7", "#FF5C8A"],
     links: [
@@ -276,6 +288,17 @@ function botao(l) {
     : `<span class="btn disabled${alt}" role="link" aria-disabled="true" title="Ainda não disponível">${esc(l.label)}</span>`;
 }
 
+function contribuicao(g) {
+  const roles = g.roles || [];
+  const paras = String(g.contribution || "").split(/\n\s*\n/).map(t => t.trim()).filter(Boolean);
+  if (!roles.length && !paras.length) return "";
+  return `<section class="contrib">
+        <h3>Minha contribuição</h3>
+        ${roles.length ? `<ul class="roles">${roles.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
+        ${paras.map(t => `<p>${esc(t)}</p>`).join("")}
+      </section>`;
+}
+
 function abre(i) {
   const g = GAMES[i];
   const meta = [g.year, g.engine].filter(Boolean).join(" · ");
@@ -287,6 +310,7 @@ function abre(i) {
       <p class="meta">${esc(meta)}</p>
       <p>${esc(g.description || g.summary)}</p>
       <div class="tags">${(g.tags || []).map(t => `<span>${esc(t)}</span>`).join("")}</div>
+      ${contribuicao(g)}
       ${(g.links || []).length ? `<div class="actions">${g.links.map(botao).join("")}</div>` : ""}
     </div>`;
   $("#detalhe").showModal();
