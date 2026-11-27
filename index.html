@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Seu Nome – Desenvolvedor de jogos</title>
+<title>Thiago – Desenvolvedor de jogos</title>
 <meta name="description" content="Portfólio de jogos desenvolvidos por Seu Nome.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,6 +36,13 @@ nav.links a:hover{text-decoration:underline;text-underline-offset:4px}
 .hero{padding:3.5rem 0 2.5rem}
 .hero h1{font:800 clamp(2.6rem,8vw,5.6rem)/0.98 var(--display);letter-spacing:-.03em;margin:0 0 1.25rem;max-width:14ch}
 .hero p{max-width:52ch;font-size:1.2rem;color:var(--muted);margin:0}
+
+/* abas principais */
+.abas{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:2.5rem}
+.abas button{all:unset;cursor:pointer;font:800 1.1rem var(--display);padding:.5rem 1.2rem;border:3px solid var(--line);border-radius:99px;background:var(--surface);color:var(--ink)}
+.abas button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);box-shadow:3px 3px 0 var(--line)}
+.abas button:focus-visible{outline:3px solid var(--pop);outline-offset:3px}
+.abas span{font:600 .85rem var(--body);opacity:.7;margin-left:.3rem}
 
 /* filtro estilo menu de jogo */
 .menu{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;margin:2.5rem 0 1.75rem;padding:0;list-style:none}
@@ -98,11 +105,12 @@ footer{padding:1.5rem 0 2.5rem;color:var(--muted);font-size:.95rem}
   </header>
 
   <section class="hero">
-    <h1>Jogos feitos à mão, um de cada vez.</h1>
+    <h1>Aprendendo na prática. Subindo de nível a cada jogo.</h1>
     <p>Sou desenvolvedor de jogos. Aqui estão os que já lancei e os que estou construindo agora.</p>
   </section>
 
   <main id="jogos">
+    <div class="abas" id="abas" role="tablist" aria-label="Tipo de jogo"></div>
     <ul class="menu" id="filtros" aria-label="Filtrar jogos"></ul>
     <div class="grid" id="grade"></div>
     <p class="empty" id="vazio" hidden>Nenhum jogo nesta categoria ainda.</p>
@@ -135,6 +143,7 @@ footer{padding:1.5rem 0 2.5rem;color:var(--muted);font-size:.95rem}
 /* =====================================================================
    EDITE AQUI: lista de jogos.
    Para adicionar um jogo novo, copie um bloco { ... } e cole no final.
+   category: "autoral" (aba "Meus jogos") | "ia" (aba "Feitos com IA")
    status: "released" (lançado) | "wip" (em desenvolvimento) | "planned" (planejado)
    cover:  caminho da imagem na pasta do repositório (ex.: "img/meu-jogo.png").
            Se estiver vazio ou a imagem não existir, aparece uma capa colorida.
@@ -144,6 +153,7 @@ footer{padding:1.5rem 0 2.5rem;color:var(--muted);font-size:.95rem}
 const GAMES = [
   {
     title: "Runner Of The Living Dead",
+    category: "autoral",
     status: "wip",
     year: 2026,
     engine: "Godot",
@@ -159,6 +169,7 @@ const GAMES = [
   },
   {
     title: "Nome do Jogo 2",
+    category: "autoral",
     status: "released",
     year: 2026,
     engine: "Godot",
@@ -174,6 +185,7 @@ const GAMES = [
   },
   {
     title: "Próximo Projeto",
+    category: "autoral",
     status: "planned",
     year: 2027,
     engine: "A definir",
@@ -183,6 +195,21 @@ const GAMES = [
     cover: "",
     color: ["#3DDAD7", "#7B5CFF"],
     links: []
+  },
+  {
+    title: "Jogo Feito com IA (exemplo)",
+    category: "ia",
+    status: "released",
+    year: 2026,
+    engine: "HTML5",
+    summary: "Um jogo criado inteiramente com ajuda de IA.",
+    description: "Conte como foi o processo: qual IA você usou, que prompts funcionaram, o que deu errado e o que você aprendeu.",
+    tags: ["Feito com IA", "Experimento"],
+    cover: "",
+    color: ["#3DDAD7", "#FF5C8A"],
+    links: [
+      { label: "Jogar", url: "https://seu-usuario.github.io/jogo-ia/" }
+    ]
   }
 ];
 /* ===================================================================== */
@@ -202,16 +229,27 @@ function capa(g) {
   return `<div class="cover" style="${style}"><img src="${esc(g.cover)}" alt="Capa de ${esc(g.title)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'initial',textContent:'${esc(g.title.trim().charAt(0))}'}))"></div>`;
 }
 
+const ABAS = [["autoral", "Meus jogos"], ["ia", "Feitos com IA"]];
+let aba = "autoral";
 let filtro = "all";
+const daAba = () => GAMES.filter(g => (g.category || "autoral") === aba);
+
+function desenhaAbas() {
+  $("#abas").innerHTML = ABAS.map(([k, nome]) => {
+    const n = GAMES.filter(g => (g.category || "autoral") === k).length;
+    return `<button type="button" role="tab" data-a="${k}" aria-selected="${k === aba}">${nome}<span>${n}</span></button>`;
+  }).join("");
+}
 
 function desenhaFiltros() {
+  const lista = daAba();
   $("#filtros").innerHTML = FILTROS
-    .filter(([k]) => k === "all" || GAMES.some(g => g.status === k))
+    .filter(([k]) => k === "all" || lista.some(g => g.status === k))
     .map(([k, nome]) => `<li><button type="button" data-f="${k}" aria-pressed="${k === filtro}">${nome}</button></li>`).join("");
 }
 
 function desenhaGrade() {
-  const lista = GAMES.filter(g => filtro === "all" || g.status === filtro);
+  const lista = daAba().filter(g => filtro === "all" || g.status === filtro);
   $("#vazio").hidden = lista.length > 0;
   $("#grade").innerHTML = lista.map((g) => `
     <article class="card" tabindex="0" role="button" data-i="${GAMES.indexOf(g)}" aria-label="Ver detalhes de ${esc(g.title)}">
@@ -242,6 +280,13 @@ function abre(i) {
   $("#detalhe").showModal();
 }
 
+$("#abas").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-a]");
+  if (!b) return;
+  aba = b.dataset.a; filtro = "all";
+  desenhaAbas(); desenhaFiltros(); desenhaGrade();
+  $(`#abas [data-a="${aba}"]`).focus();
+});
 $("#filtros").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-f]");
   if (!b) return;
@@ -260,7 +305,7 @@ dlg.querySelector(".close").addEventListener("click", () => dlg.close());
 dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
 
 $("#ano").textContent = new Date().getFullYear();
-desenhaFiltros(); desenhaGrade();
+desenhaAbas(); desenhaFiltros(); desenhaGrade();
 </script>
 </body>
 </html>
